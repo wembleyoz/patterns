@@ -1,0 +1,74 @@
+{
+  "name": "@wembleyoz/patterns",
+  "version": "0.1.0",
+  "description": "Reużywalne, w pełni typowane klocki dla 22 klasycznych wzorców projektowych (GoF) w TypeScripcie, z dokumentacją po polsku.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "docs"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./creational": "./dist/creational/index.js",
+    "./structural": "./dist/structural/index.js",
+    "./behavioral": "./dist/behavioral/index.js",
+    "./factory-method": "./dist/creational/factory-method.js",
+    "./abstract-factory": "./dist/creational/abstract-factory.js",
+    "./builder": "./dist/creational/builder.js",
+    "./prototype": "./dist/creational/prototype.js",
+    "./singleton": "./dist/creational/singleton.js",
+    "./adapter": "./dist/structural/adapter.js",
+    "./bridge": "./dist/structural/bridge.js",
+    "./composite": "./dist/structural/composite.js",
+    "./decorator": "./dist/structural/decorator.js",
+    "./facade": "./dist/structural/facade.js",
+    "./flyweight": "./dist/structural/flyweight.js",
+    "./proxy": "./dist/structural/proxy.js",
+    "./chain-of-responsibility": "./dist/behavioral/chain-of-responsibility.js",
+    "./command": "./dist/behavioral/command.js",
+    "./iterator": "./dist/behavioral/iterator.js",
+    "./mediator": "./dist/behavioral/mediator.js",
+    "./memento": "./dist/behavioral/memento.js",
+    "./observer": "./dist/behavioral/observer.js",
+    "./state": "./dist/behavioral/state.js",
+    "./strategy": "./dist/behavioral/strategy.js",
+    "./template-method": "./dist/behavioral/template-method.js",
+    "./visitor": "./dist/behavioral/visitor.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:exports": "node scripts/check-exports.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run check:docs && npm run build && npm run check:exports",
+    "check:docs": "node scripts/check-docs.mjs"
+  },
+  "keywords": [
+    "builder",
+    "command",
+    "design-patterns",
+    "gof",
+    "observer",
+    "patterns",
+    "strategy",
+    "typescript",
+    "wzorce-projektowe"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
