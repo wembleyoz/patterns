@@ -4,6 +4,14 @@
   "description": "Reużywalne, w pełni typowane klocki dla 23 klasycznych wzorców projektowych (GoF) w TypeScripcie, z dokumentacją po polsku.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://wzorce.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wembleyoz/patterns.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wembleyoz/patterns/issues"
+  },
   "sideEffects": false,
   "engines": {
     "node": ">=18"
