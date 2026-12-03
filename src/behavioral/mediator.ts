@@ -1,8 +1,7 @@
 /**
- * Mediator: komponenty nie rozmawiają ze sobą bezpośrednio, tylko zgłaszają
- * zdarzenia mediatorowi, który decyduje, kto zareaguje. Komponenty stają się
- * niezależne, a logika współpracy jest w jednym miejscu (np. okno dialogowe
- * koordynujące swoje pola).
+ * Mediator: components stop talking to each other directly and instead notify a
+ * mediator, which decides who reacts. Components become independent and reusable;
+ * the interaction logic lives in one place (e.g. a dialog coordinating its fields).
  */
 import type { EventMap, PayloadArgs, Unsubscribe } from '../shared/types.js';
 
@@ -13,7 +12,7 @@ export type MediatorHandler<Payload> = (payload: Payload, sender: unknown) => vo
 export class Mediator<E extends EventMap> {
   readonly #handlers = new Map<keyof E, Set<MediatorHandler<never>>>();
 
-  /** Rejestruje reakcję na zdarzenie od dowolnego komponentu. */
+  /** Registers a reaction to an event coming from any component. */
   on<K extends keyof E>(event: K, handler: MediatorHandler<E[K]>): Unsubscribe {
     let handlers = this.#handlers.get(event);
     if (!handlers) this.#handlers.set(event, (handlers = new Set()));
@@ -21,7 +20,7 @@ export class Mediator<E extends EventMap> {
     return () => handlers.delete(handler);
   }
 
-  /** Wywoływane przez komponenty: „to mi się właśnie przydarzyło”. */
+  /** Called by components: "this happened to me". */
   notify<K extends keyof E>(sender: unknown, event: K, ...payload: PayloadArgs<E, K>): void {
     const handlers = this.#handlers.get(event);
     if (!handlers) return;
@@ -29,7 +28,7 @@ export class Mediator<E extends EventMap> {
   }
 }
 
-/** Baza komponentów, które zgłaszają zdarzenia mediatorowi zamiast wołać się nawzajem. */
+/** Base for components that report to a mediator instead of calling each other. */
 export abstract class Colleague<E extends EventMap> {
   protected mediator: Mediator<E> | undefined;
 

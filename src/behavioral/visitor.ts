@@ -1,16 +1,16 @@
 /**
- * Visitor (odwiedzający): oddziela algorytmy od obiektów, na których działają,
- * więc nowe operacje (eksport do XML, pole powierzchni, …) dodaje się bez zmiany
- * klas elementów.
+ * Visitor: separate algorithms from the objects they operate on, so new
+ * operations (export to XML, compute area, …) can be added without changing the
+ * element classes.
  *
- * - {@link createVisitor}: idiomatyczna forma dla unii dyskryminowanych
- *   w TypeScripcie, z kontrolą kompletności (brak przypadku to błąd kompilacji).
- * - {@link Visitable}: klasyczna podwójna dyspozycja dla hierarchii klas.
+ * - {@link createVisitor}: the idiomatic TypeScript form for discriminated unions,
+ *   with compile-time exhaustiveness (a missing case is a type error).
+ * - {@link Visitable}: the classic double-dispatch form for class hierarchies.
  */
 
 export type Discriminated = { readonly type: string };
 
-/** Po jednej funkcji obsługi na każdy wariant `T`, według pola `type`. */
+/** One handler per variant of `T`, keyed by its `type`. */
 export type VisitorHandlers<T extends Discriminated, R> = {
   readonly [K in T['type']]: (node: Extract<T, { type: K }>) => R;
 };
@@ -35,8 +35,8 @@ export function createVisitor<T extends Discriminated, R>(
 type ResultOf<F> = F extends (...args: never[]) => infer R ? R : never;
 
 /**
- * Odwiedza pojedynczy węzeł: `visit(shape, { circle: …, square: … })`. Typ
- * wyniku to unia typów zwracanych przez funkcje obsługi.
+ * Visits a single node in place: `visit(shape, { circle: …, square: … })`.
+ * The result type is inferred as the union of the handlers' return types.
  */
 export function visit<T extends Discriminated, H extends VisitorHandlers<T, unknown>>(
   node: T,
@@ -45,12 +45,12 @@ export function visit<T extends Discriminated, H extends VisitorHandlers<T, unkn
   return createVisitor<T, unknown>(handlers)(node) as ResultOf<H[keyof H]>;
 }
 
-/** Forma klasyczna: każdy element woła metodę wizytora przeznaczoną dla swojej klasy. */
+/** Classic form: each element calls the visitor method meant for its own class. */
 export interface Visitable<V, R = void> {
   accept(visitor: V): R;
 }
 
-/** Stosuje jeden wizytor do wielu elementów i zbiera wyniki. */
+/** Applies one visitor to many elements and collects the results. */
 export function visitAll<V, R>(elements: Iterable<Visitable<V, R>>, visitor: V): R[] {
   return Array.from(elements, (element) => element.accept(visitor));
 }

@@ -1,16 +1,18 @@
 # @wembleyoz/patterns
 
-Reużywalne, w pełni typowane klocki dla wszystkich **22 klasycznych wzorców
+Reużywalne, w pełni typowane klocki dla wszystkich **23 klasycznych wzorców
 projektowych** (Gang of Four) w TypeScripcie, z [dokumentacją po polsku](docs/README.md).
 
 Wzorce nie są tu wyłącznie przykładami do czytania. To gotowe klasy i funkcje do
 użycia w prawdziwym kodzie: historia z cofaniem (`CommandHistory`), typowany
-emiter zdarzeń (`TypedEmitter`), maszyna stanów (`StateMachine`), dekoratory z
-cache i ponawianiem, proxy z leniwym ładowaniem i wiele innych.
+emiter zdarzeń (`TypedEmitter`), wartości wyliczane (`computed`), maszyna stanów
+(`StateMachine`), lekser i interpreter dla własnych reguł i formuł
+(`createLexer`, `createInterpreter`), dekoratory z cache i ponawianiem, proxy z
+leniwym ładowaniem i wiele innych.
 
 ## Najważniejsze cechy
 
-- **22 wzorce, każdy z osobnym importem:** `@wembleyoz/patterns/observer`,
+- **23 wzorce, każdy z osobnym importem:** `@wembleyoz/patterns/observer`,
   `@wembleyoz/patterns/command`… Importujesz tylko to, czego potrzebujesz
   (tree-shaking, `sideEffects: false`).
 - **Bezpieczeństwo typów:** pełne wnioskowanie typów, wyczerpujące wizytory
@@ -67,11 +69,12 @@ const getRate = decorate(fetchRate, withMemo(), withRetry({ retries: 3 }));
 |---|---|---|
 | [Factory Method](docs/creational/factory-method.md) | [Adapter](docs/structural/adapter.md) | [Chain of Responsibility](docs/behavioral/chain-of-responsibility.md) |
 | [Abstract Factory](docs/creational/abstract-factory.md) | [Bridge](docs/structural/bridge.md) | [Command](docs/behavioral/command.md) |
-| [Builder](docs/creational/builder.md) | [Composite](docs/structural/composite.md) | [Iterator](docs/behavioral/iterator.md) |
-| [Prototype](docs/creational/prototype.md) | [Decorator](docs/structural/decorator.md) | [Mediator](docs/behavioral/mediator.md) |
-| [Singleton](docs/creational/singleton.md) | [Facade](docs/structural/facade.md) | [Memento](docs/behavioral/memento.md) |
-| | [Flyweight](docs/structural/flyweight.md) | [Observer](docs/behavioral/observer.md) |
-| | [Proxy](docs/structural/proxy.md) | [State](docs/behavioral/state.md) |
+| [Builder](docs/creational/builder.md) | [Composite](docs/structural/composite.md) | [Interpreter](docs/behavioral/interpreter.md) |
+| [Prototype](docs/creational/prototype.md) | [Decorator](docs/structural/decorator.md) | [Iterator](docs/behavioral/iterator.md) |
+| [Singleton](docs/creational/singleton.md) | [Facade](docs/structural/facade.md) | [Mediator](docs/behavioral/mediator.md) |
+| | [Flyweight](docs/structural/flyweight.md) | [Memento](docs/behavioral/memento.md) |
+| | [Proxy](docs/structural/proxy.md) | [Observer](docs/behavioral/observer.md) |
+| | | [State](docs/behavioral/state.md) |
 | | | [Strategy](docs/behavioral/strategy.md) |
 | | | [Template Method](docs/behavioral/template-method.md) |
 | | | [Visitor](docs/behavioral/visitor.md) |
@@ -108,8 +111,9 @@ Nowy wzorzec dodajesz w czterech krokach: plik w `src/<kategoria>/`, wpis w
 ## Inspiracja
 
 Katalog i układ wzorców nawiązują do klasycznej książki *Design Patterns* (Gamma,
-Helm, Johnson, Vlissides) oraz serwisu refactoring.guru. Kod, przykłady i opisy są
-autorskie.
+Helm, Johnson, Vlissides) oraz serwisu refactoring.guru. Biblioteka obejmuje
+wszystkie 23 wzorce z książki, także Interpretera, którego refactoring.guru nie
+opisuje. Kod, przykłady i opisy są autorskie.
 
 ## Licencja
 

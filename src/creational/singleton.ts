@@ -1,14 +1,14 @@
 /**
- * Singleton: jedna wspólna instancja z globalnym punktem dostępu, tworzona leniwie
- * przy pierwszym użyciu. Oparty na funkcjach, więc działa z dowolną wartością, nie
- * tylko z klasami. Można go zresetować, dzięki czemu testy są od siebie niezależne.
+ * Singleton: one shared instance with a global access point, created lazily on
+ * first use. Function-based so it works for any value, not only classes, and
+ * resettable so tests stay isolated.
  */
 
 export interface Singleton<T> {
   (): T;
-  /** Czy instancja została już utworzona. */
+  /** Whether the instance has been created. */
   readonly initialized: boolean;
-  /** Usuwa instancję. Następne wywołanie utworzy nową. */
+  /** Drops the instance; the next call creates a new one. */
   reset(): void;
 }
 
@@ -37,9 +37,8 @@ export function singleton<T>(factory: () => T): Singleton<T> {
 }
 
 /**
- * Wariant asynchroniczny: równoległe wywołania czekają na jedną, trwającą
- * inicjalizację. Nieudana inicjalizacja nie jest zapamiętywana, więc następne
- * wywołanie spróbuje ponownie.
+ * Async variant: concurrent callers share one in-flight initialisation. A failed
+ * initialisation is not cached, so the next call retries.
  */
 export function asyncSingleton<T>(factory: () => Promise<T>): Singleton<Promise<T>> {
   let pending: Promise<T> | undefined;

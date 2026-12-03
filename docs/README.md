@@ -1,6 +1,6 @@
 # Dokumentacja @wembleyoz/patterns
 
-Każdy z 22 klasycznych wzorców projektowych ma tu własną stronę. Strony mają taki
+Każdy z 23 klasycznych wzorców projektowych ma tu własną stronę. Strony mają taki
 sam układ:
 
 1. **Po ludzku:** wyjaśnienie na przykładzie z życia, zrozumiałe bez znajomości
@@ -23,7 +23,7 @@ myślenia, trochę jak przepisy kulinarne: opisują składniki i kroki, a konkre
 danie przygotowujesz sam. Wspólne nazwy („tu użyjemy obserwatora”) pozwalają też
 programistom szybko się porozumieć.
 
-Klasyczny katalog 22 wzorców pochodzi z książki *Design Patterns* (tzw. „Gang of
+Klasyczny katalog 23 wzorców pochodzi z książki *Design Patterns* (tzw. „Gang of
 Four”, 1994) i dzieli się na trzy grupy:
 
 - **kreacyjne:** *jak tworzyć* obiekty elastycznie i bez zbędnych zależności,
@@ -58,6 +58,7 @@ Four”, 1994) i dzieli się na trzy grupy:
 |---|---|---|
 | [Chain of Responsibility](behavioral/chain-of-responsibility.md) | Łańcuch zobowiązań | Żądanie wędruje po łańcuchu, aż ktoś je obsłuży. |
 | [Command](behavioral/command.md) | Polecenie | Prośba zapisana jako obiekt, który można zakolejkować albo cofnąć. |
+| [Interpreter](behavioral/interpreter.md) | Interpreter | Rozumie i wykonuje zapis małego języka: reguł, filtrów, formuł. |
 | [Iterator](behavioral/iterator.md) | Iterator | Przechodzenie po elementach bez wiedzy o budowie kolekcji. |
 | [Mediator](behavioral/mediator.md) | Mediator | Centralny koordynator zamiast rozmów „każdy z każdym”. |
 | [Memento](behavioral/memento.md) | Pamiątka | Zapis stanu, do którego można wrócić („Cofnij”). |
@@ -84,6 +85,8 @@ Four”, 1994) i dzieli się na trzy grupy:
 | zrobić middleware albo wieloetapową akceptację | [Chain of Responsibility](behavioral/chain-of-responsibility.md) |
 | dodać „Cofnij / Ponów” | [Command](behavioral/command.md), [Memento](behavioral/memento.md) |
 | reagować na zdarzenia w wielu miejscach naraz | [Observer](behavioral/observer.md) |
+| mieć wartości, które przeliczają się same (suma koszyka, VAT) | [Observer](behavioral/observer.md) (`computed`) |
+| pozwolić użytkownikom wpisywać własne reguły, filtry albo formuły | [Interpreter](behavioral/interpreter.md) |
 | uporządkować zależne od siebie pola formularza | [Mediator](behavioral/mediator.md) |
 | obsłużyć statusy zamówienia, płatności czy dokumentu | [State](behavioral/state.md) |
 | mieć wspólny przebieg procesu z różnymi krokami | [Template Method](behavioral/template-method.md) |

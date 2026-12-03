@@ -1,5 +1,6 @@
 export * from './chain-of-responsibility.js';
 export * from './command.js';
+export * from './interpreter.js';
 export * from './iterator.js';
 export * from './mediator.js';
 export * from './memento.js';

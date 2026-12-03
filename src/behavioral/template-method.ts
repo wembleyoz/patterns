@@ -1,16 +1,15 @@
 /**
- * Template Method (metoda szablonowa): szkielet algorytmu jest ustalony w jednym
- * miejscu, a warianty nadpisują tylko wybrane kroki.
+ * Template Method: the skeleton of an algorithm is fixed in a base, and
+ * variants override only particular steps.
  *
- * W TypeScripcie forma klasyczna to po prostu klasa abstrakcyjna, której publiczna
- * metoda woła chronione, abstrakcyjne kroki. {@link Template} realizuje tę samą
- * ideę bez dziedziczenia: uporządkowany zestaw nazwanych kroków, z których
- * warianty podmieniają wybrane.
+ * In TypeScript the classic form is simply an abstract class whose public method
+ * calls protected abstract steps. {@link Template} offers the same idea without
+ * inheritance: an ordered set of named steps where variants replace some of them.
  */
 
 export type Step<C> = (context: C) => void | Promise<void>;
 
-/** Oznacza krok, który każdy wariant musi dostarczyć (krok abstrakcyjny). */
+/** Marks a step that every variant must provide (an abstract step). */
 export const abstractStep: unique symbol = Symbol('abstractStep');
 
 export type StepDefinitions<C, K extends string> = { readonly [P in K]: Step<C> | typeof abstractStep };
@@ -18,7 +17,7 @@ export type StepDefinitions<C, K extends string> = { readonly [P in K]: Step<C> 
 export class Template<C, K extends string> {
   readonly #steps: StepDefinitions<C, K>;
 
-  /** Kroki wykonują się w kolejności kluczy. Unikaj nazw liczbowych, żeby kolejność była przewidywalna. */
+  /** Steps run in property order, so use non-numeric names to keep it predictable. */
   constructor(steps: StepDefinitions<C, K>) {
     this.#steps = Object.freeze({ ...steps });
   }
@@ -27,7 +26,7 @@ export class Template<C, K extends string> {
     return Object.keys(this.#steps) as K[];
   }
 
-  /** Nowy szablon z podmienionymi krokami. Szkielet (kolejność) się nie zmienia. */
+  /** A new template with some steps replaced. The skeleton (order) stays the same. */
   extend(overrides: { readonly [P in K]?: Step<C> | typeof abstractStep }): Template<C, K> {
     for (const name of Object.keys(overrides)) {
       if (!(name in this.#steps)) throw new Error(`Unknown step "${name}"`);
@@ -35,13 +34,13 @@ export class Template<C, K extends string> {
     return new Template<C, K>({ ...this.#steps, ...overrides });
   }
 
-  /** Wykonuje kroki po kolei, czekając na asynchroniczne. Zwraca obietnicę kontekstu. */
+  /** Runs every step in order, awaiting async ones. Resolves with the context. */
   async run(context: C): Promise<C> {
     for (const step of this.#resolved()) await step(context);
     return context;
   }
 
-  /** Wykonuje kroki synchronicznie. Rzuca błąd, jeśli krok zwróci obietnicę. */
+  /** Runs every step synchronously; throws if a step returns a promise. */
   runSync(context: C): C {
     for (const [index, step] of this.#resolved().entries()) {
       if (step(context) instanceof Promise) {
@@ -61,8 +60,8 @@ export class Template<C, K extends string> {
 }
 
 /**
- * Wywołanie dwuetapowe: typ kontekstu podajesz jawnie, a nazwy kroków są
- * wnioskowane: `defineTemplate<Report>()({ load: abstractStep, format: …, save: … })`.
+ * Curried so the context type can be given while step names are inferred:
+ * `defineTemplate<Report>()({ load: abstractStep, format: …, save: … })`.
  */
 export function defineTemplate<C>() {
   return <K extends string>(steps: StepDefinitions<C, K>): Template<C, K> => new Template(steps);

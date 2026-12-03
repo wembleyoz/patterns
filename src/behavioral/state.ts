@@ -1,17 +1,17 @@
 /**
- * State (stan): obiekt zmienia zachowanie, gdy zmienia się jego stan wewnętrzny,
- * jakby zmienił klasę. Dwa warianty:
+ * State: an object changes its behaviour when its internal state changes, as if
+ * it changed its class. Two flavours:
  *
- * - {@link StateContext} + {@link State}: forma klasyczna. Każdy stan to klasa
- *   z zachowaniem kontekstu, która sama decyduje o następnym przejściu.
- * - {@link StateMachine}: deklaratywna maszyna stanów (stany, zdarzenia, warunki,
- *   akcje) na sytuacje, w których przejścia są danymi, a nie zachowaniem.
+ * - {@link StateContext} + {@link State}: the classic form; each state is a class
+ *   implementing the context's behaviour and deciding the next transition.
+ * - {@link StateMachine}: a declarative finite-state machine (states, events,
+ *   guards, actions) for when transitions are data rather than behaviour.
  */
 import type { Unsubscribe } from '../shared/types.js';
 
-// ── forma klasyczna ────────────────────────────────────────────────────────
+// ── classic form ───────────────────────────────────────────────────────────
 
-/** Klasa bazowa stanów. `this.context` to obiekt, do którego stan należy. */
+/** Base class for states. `this.context` is the object the state belongs to. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export abstract class State<C extends StateContext<any>> {
   #context: C | undefined;
@@ -21,23 +21,23 @@ export abstract class State<C extends StateContext<any>> {
     return this.#context;
   }
 
-  /** Wywoływane przez kontekst. Nie trzeba go wołać samodzielnie. */
+  /** Called by the context; there is no need to call it yourself. */
   setContext(context: C): void {
     this.#context = context;
   }
 
-  /** Uruchamiane po przejściu kontekstu do tego stanu. */
+  /** Runs after the context switches to this state. */
   onEnter?(): void;
-  /** Uruchamiane przed opuszczeniem tego stanu przez kontekst. */
+  /** Runs before the context switches away from this state. */
   onExit?(): void;
 }
 
 /**
- * Klasa bazowa obiektu, którego zachowanie zależy od stanu. Metody zależne od
- * stanu deleguj do `this.state`.
+ * Base class for the object whose behaviour depends on its state. Delegate
+ * state-dependent methods to `this.state`.
  *
- * `onEnter` stanu początkowego nie jest wołane w konstruktorze, bo pola podklasy
- * nie są wtedy jeszcze zainicjalizowane. Jeśli go potrzebujesz, wywołaj `start()`.
+ * The initial state's `onEnter` is not called from the constructor (subclass fields
+ * are not initialised yet at that point); call `start()` if you need it.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export abstract class StateContext<S extends State<any>> {
@@ -59,20 +59,20 @@ export abstract class StateContext<S extends State<any>> {
     next.onEnter?.();
   }
 
-  /** Uruchamia `onEnter` stanu początkowego. */
+  /** Runs the initial state's `onEnter`. */
   start(): this {
     this.#state.onEnter?.();
     return this;
   }
 }
 
-// ── maszyna stanów ─────────────────────────────────────────────────────────
+// ── finite-state machine ───────────────────────────────────────────────────
 
 export interface Transition<S extends string, C> {
   target: S;
-  /** Przejście następuje tylko wtedy, gdy warunek zwróci true. */
+  /** Transition is taken only when the guard returns true. */
   guard?: (context: C) => boolean;
-  /** Wykonywana między `onExit` starego stanu a `onEnter` nowego. */
+  /** Runs between the old state's `onExit` and the new state's `onEnter`. */
   action?: (context: C) => void;
 }
 
@@ -128,17 +128,17 @@ export class StateMachine<S extends string, E extends string, C = undefined> {
     return states.includes(this.#state);
   }
 
-  /** Czy `event` spowodowałoby przejście z bieżącego stanu. */
+  /** Whether `event` would cause a transition from the current state. */
   can(event: E): boolean {
     return this.#resolve(event) !== undefined;
   }
 
-  /** Zdarzenia z przejściem zdefiniowanym dla bieżącego stanu (bez sprawdzania warunków). */
+  /** Events that have a transition defined from the current state (guards not checked). */
   events(): E[] {
     return Object.keys(this.#config.states[this.#state].on ?? {}) as E[];
   }
 
-  /** Wysyła zdarzenie. Zwraca `true`, gdy nastąpiło przejście, i `false`, gdy zdarzenie zignorowano. */
+  /** Sends an event. Returns `true` if a transition happened, `false` if it was ignored. */
   send(event: E): boolean {
     const transition = this.#resolve(event);
     if (!transition) return false;
@@ -170,7 +170,7 @@ export class StateMachine<S extends string, E extends string, C = undefined> {
   }
 }
 
-/** To samo co `new StateMachine(config)`. Czytelniejsze przy wnioskowaniu typów. */
+/** Same as `new StateMachine(config)`; reads well when generics are inferred. */
 export function createStateMachine<S extends string, E extends string, C = undefined>(
   config: StateMachineConfig<S, E, C>,
 ): StateMachine<S, E, C> {

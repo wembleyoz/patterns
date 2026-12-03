@@ -1,17 +1,17 @@
 /**
- * Abstract Factory (fabryka abstrakcyjna): tworzy *rodziny* powiązanych obiektów
- * (np. przycisk i pole wyboru w stylu Windows) bez wskazywania konkretnych klas
- * i gwarantuje, że produkty z różnych rodzin się nie wymieszają.
+ * Abstract Factory: produce *families* of related objects (e.g. a Windows button
+ * and a Windows checkbox) without naming their concrete classes, and guarantee that
+ * products from one family are never mixed with another.
  */
 
-/** Po jednym kreatorze na każdy produkt rodziny `F` (`{ button: Button; checkbox: Checkbox }`). */
+/** One creator per product of the family `F` (`{ button: Button; checkbox: Checkbox }`). */
 export type ProductFactories<F> = { readonly [K in keyof F]: () => F[K] };
 
 export interface AbstractFactory<F> {
   create<K extends keyof F>(product: K): F[K];
 }
 
-/** Zamienia komplet kreatorów produktów w fabrykę jednej rodziny. */
+/** Turns a set of product creators into a factory for one family. */
 export function defineFactory<F>(factories: ProductFactories<F>): AbstractFactory<F> {
   return {
     create: (product) => factories[product](),
@@ -19,8 +19,8 @@ export function defineFactory<F>(factories: ProductFactories<F>): AbstractFactor
 }
 
 /**
- * Przechowuje wszystkie warianty (rodziny) tego samego zestawu produktów i wydaje
- * fabrykę wybranego wariantu: `provider.get('mac').create('button')`.
+ * Holds every variant (family) of the same product set and hands out the factory
+ * for the selected one: `provider.get('mac').create('button')`.
  */
 export class FactoryProvider<V extends string, F> {
   readonly #families: Record<V, ProductFactories<F>>;

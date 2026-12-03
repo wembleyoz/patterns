@@ -1,12 +1,12 @@
 /**
- * Strategy (strategia): rodzina wymiennych algorytmów, każdy w osobnej funkcji.
- * Kontekst przełącza się między nimi w trakcie działania (trasa samochodem,
- * pieszo, komunikacją).
+ * Strategy: define a family of interchangeable algorithms, keep each one
+ * separate, and let the context switch between them at runtime
+ * (route by car / on foot / public transport).
  */
 import type { AnyFunction } from '../shared/types.js';
 
 /**
- * Przechowuje nazwane strategie i deleguje do wybranej.
+ * Holds named strategies and delegates to the selected one.
  *
  * ```ts
  * const route = new StrategyContext({ car, walking, transit }, 'car');
@@ -24,12 +24,12 @@ export class StrategyContext<K extends string, F extends AnyFunction> {
     this.#current = initial;
   }
 
-  /** Nazwa wybranej strategii. */
+  /** Name of the selected strategy. */
   get current(): K {
     return this.#current;
   }
 
-  /** Funkcja wybranej strategii. */
+  /** The selected strategy function. */
   get strategy(): F {
     return this.#strategies.get(this.#current)!;
   }
@@ -40,7 +40,7 @@ export class StrategyContext<K extends string, F extends AnyFunction> {
     return this;
   }
 
-  /** Podmienia implementację zarejestrowaną pod `key`. */
+  /** Replaces the implementation registered under `key`. */
   set(key: K, strategy: F): this {
     this.#strategies.set(key, strategy);
     return this;
@@ -60,7 +60,7 @@ export class StrategyContext<K extends string, F extends AnyFunction> {
     return this.strategy(...args) as ReturnType<F>;
   }
 
-  /** Jednorazowo wywołuje wskazaną strategię bez zmiany wyboru. */
+  /** Runs a specific strategy once without changing the selection. */
   executeWith(key: K, ...args: Parameters<F>): ReturnType<F> {
     return this.get(key)(...args) as ReturnType<F>;
   }

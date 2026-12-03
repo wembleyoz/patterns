@@ -1,15 +1,15 @@
 /**
- * Proxy (pełnomocnik): obiekt zastępczy, który kontroluje dostęp do innego obiektu.
- * Może go tworzyć leniwie (proxy wirtualne), sprawdzać uprawnienia (proxy ochronne),
- * zapamiętywać wyniki albo logować wywołania. Klient używa tego samego interfejsu.
+ * Proxy: a substitute that controls access to another object, e.g. lazy creation
+ * (virtual proxy), access checks (protection proxy), caching, logging… The client
+ * keeps using the same interface.
  */
 import { stableKey } from '../shared/key.js';
 
 type MethodKey<T> = { [K in keyof T]: T[K] extends (...args: never[]) => unknown ? K : never }[keyof T];
 
 /**
- * Proxy wirtualne: prawdziwy obiekt tworzy `factory` przy pierwszym użyciu
- * (odczyt lub zapis pola, sprawdzenie `in`), a nie w chwili tworzenia proxy.
+ * Virtual proxy: the real object is created by `factory` on first use
+ * (any property read, write or `in` check), not when the proxy is created.
  */
 export function createVirtualProxy<T extends object>(factory: () => T): T {
   let instance: T | undefined;
@@ -26,7 +26,7 @@ export function createVirtualProxy<T extends object>(factory: () => T): T {
     ownKeys: () => Reflect.ownKeys(real()),
     getOwnPropertyDescriptor(_target, property) {
       const descriptor = Reflect.getOwnPropertyDescriptor(real(), property);
-      // Proxy nie może zgłosić niekonfigurowalnego pola, którego nie ma jego cel.
+      // A proxy may not report a non-configurable property its own target lacks.
       return descriptor && { ...descriptor, configurable: true };
     },
     getPrototypeOf: () => Reflect.getPrototypeOf(real()),
@@ -39,7 +39,7 @@ export interface CallHooks<T> {
   error?(method: MethodKey<T>, error: unknown, args: unknown[]): void;
 }
 
-/** Otacza każde wywołanie metody `target` hookami: logowanie, metryki, tracing. */
+/** Wraps every method call of `target` with hooks for logging, metrics or tracing. */
 export function createInterceptor<T extends object>(target: T, hooks: CallHooks<T>): T {
   return wrapMethods(target, (method, fn) =>
     function (this: unknown, ...args: unknown[]) {
@@ -56,7 +56,7 @@ export function createInterceptor<T extends object>(target: T, hooks: CallHooks<
   );
 }
 
-/** Rzucany przez proxy ochronne przy odmowie dostępu. */
+/** Thrown by a protection proxy when access is denied. */
 export class AccessDeniedError extends Error {
   constructor(readonly property: PropertyKey, readonly operation: 'get' | 'set') {
     super(`Access denied: cannot ${operation} "${String(property)}"`);
@@ -64,7 +64,7 @@ export class AccessDeniedError extends Error {
   }
 }
 
-/** Proxy ochronne: `canAccess` decyduje o każdym odczycie i zapisie pola. */
+/** Protection proxy: `canAccess` decides about every property read and write. */
 export function createProtectionProxy<T extends object>(
   target: T,
   canAccess: (property: keyof T, operation: 'get' | 'set') => boolean,
@@ -83,9 +83,9 @@ export function createProtectionProxy<T extends object>(
 }
 
 export interface CachingProxyOptions<T> {
-  /** Metody do buforowania. Gdy pominięte, wszystkie metody. */
+  /** Methods to cache; all methods when omitted. */
   methods?: readonly MethodKey<T>[];
-  /** Klucz cache dla wywołania. Domyślnie stabilny JSON argumentów. */
+  /** Cache key for a call; stable JSON of the arguments by default. */
   keyOf?: (method: MethodKey<T>, args: unknown[]) => string;
 }
 
@@ -94,8 +94,8 @@ export interface CacheControl {
 }
 
 /**
- * Proxy buforujące: ponowne wywołania z równymi argumentami zwracają zapamiętany
- * wynik. Odrzucone obietnice są usuwane, więc następne wywołanie próbuje ponownie.
+ * Caching proxy: repeated calls with equal arguments return the stored result.
+ * Rejected promises are evicted so the next call tries again.
  */
 export function createCachingProxy<T extends object>(target: T, options: CachingProxyOptions<T> = {}): T & CacheControl {
   const { methods, keyOf = (_method, args) => stableKey(args) } = options;
@@ -120,8 +120,8 @@ export function createCachingProxy<T extends object>(target: T, options: Caching
 }
 
 /**
- * Proxy zastępujące każdą metodę wynikiem `wrap(method, original)`. Opakowania są
- * tworzone raz na metodę. Pola z `extras` są dostępne dodatkowo, ponad celem.
+ * Proxy that replaces each method with `wrap(method, original)`; wrappers are reused
+ * per method. Members of `extras` are exposed on top of the target.
  */
 function wrapMethods<T extends object>(
   target: T,

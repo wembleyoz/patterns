@@ -29,7 +29,7 @@ describe('Visitor', () => {
   });
 
   it('is exhaustive unless a fallback is given', () => {
-    // @ts-expect-error — 'rectangle' handler is missing
+    // @ts-expect-error: 'rectangle' handler is missing
     createVisitor<Shape, number>({ dot: () => 0, circle: () => 1 });
 
     const isRound = createVisitor<Shape, boolean>({ circle: () => true }, () => false);

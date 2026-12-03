@@ -1,6 +1,6 @@
 /**
- * Deterministyczna serializacja do kluczy cache. Klucze obiektów są sortowane,
- * więc `{ a: 1, b: 2 }` i `{ b: 2, a: 1 }` dają ten sam klucz.
+ * Deterministic serialisation used for cache keys: object keys are sorted,
+ * so `{ a: 1, b: 2 }` and `{ b: 2, a: 1 }` produce the same key.
  */
 export function stableKey(value: unknown): string {
   return JSON.stringify(value, (_key, val: unknown) => {

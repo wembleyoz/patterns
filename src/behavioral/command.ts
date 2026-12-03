@@ -1,13 +1,13 @@
 /**
- * Command (polecenie): zamienia żądanie w samodzielny obiekt. Polecenia można
- * kolejkować, logować, przekazywać, a jeśli wiedzą, jak się odwrócić, także cofać.
+ * Command: turn a request into a stand-alone object. Commands can be queued,
+ * logged, passed around and, when they know how to revert themselves, undone.
  */
 
 export interface Command {
   execute(): void;
-  /** Obecne w poleceniach, które można cofnąć. */
+  /** Present on commands that can be reverted. */
   undo?(): void;
-  /** Czytelna nazwa, np. do pozycji menu „Cofnij: <label>”. */
+  /** Human-readable name, e.g. for an "Undo <label>" menu item. */
   readonly label?: string;
 }
 
@@ -22,8 +22,8 @@ export function createCommand(execute: () => void, undo?: () => void, label?: st
 }
 
 /**
- * Wykonuje kilka poleceń jako jedno. Jeśli któreś zawiedzie, wykonane wcześniej
- * zostają cofnięte, więc makro działa na zasadzie „wszystko albo nic”.
+ * Runs several commands as one. If a command fails, the ones already executed
+ * are undone, so the macro is all-or-nothing.
  */
 export class MacroCommand implements UndoableCommand {
   readonly #commands: readonly UndoableCommand[];
@@ -53,11 +53,11 @@ export class MacroCommand implements UndoableCommand {
 }
 
 export interface CommandHistoryOptions {
-  /** Maksymalna liczba kroków cofania. Najstarsze są usuwane. Domyślnie bez limitu. */
+  /** Maximum number of undo steps kept; the oldest are dropped. Default: unlimited. */
   limit?: number;
 }
 
-/** Wykonawca ze stosami cofania i ponawiania. Polecenia bez `undo` są wykonywane, ale nie trafiają do historii. */
+/** Invoker with undo/redo stacks. Commands without `undo` run but are not recorded. */
 export class CommandHistory {
   readonly #undoStack: UndoableCommand[] = [];
   readonly #redoStack: UndoableCommand[] = [];
@@ -99,12 +99,12 @@ export class CommandHistory {
     return this.#redoStack.length > 0;
   }
 
-  /** Polecenie, które cofnie następne `undo()`. */
+  /** The command `undo()` would revert next. */
   peekUndo(): UndoableCommand | undefined {
     return this.#undoStack.at(-1);
   }
 
-  /** Polecenie, które wykona następne `redo()`. */
+  /** The command `redo()` would run next. */
   peekRedo(): UndoableCommand | undefined {
     return this.#redoStack.at(-1);
   }

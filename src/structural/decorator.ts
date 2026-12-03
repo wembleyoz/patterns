@@ -1,6 +1,6 @@
 /**
- * Decorator (dekorator): dodaje zachowanie obiektowi albo funkcji przez opakowanie
- * w inny obiekt o tym samym interfejsie. Opakowania można nakładać, a każde jest małe.
+ * Decorator: attach new behaviour to an object or function by wrapping it in
+ * another one with the same interface. Wrappers stack, and each stays small.
  */
 import { stableKey } from '../shared/key.js';
 import type { AnyFunction } from '../shared/types.js';
@@ -8,14 +8,14 @@ import type { AnyFunction } from '../shared/types.js';
 export type FunctionDecorator<F extends AnyFunction> = (fn: F) => F;
 
 /**
- * Nakłada dekoratory na `fn`. Pierwszy dekorator to warstwa zewnętrzna:
+ * Applies decorators to `fn`. The first decorator is the outermost layer:
  * `decorate(fn, a, b)` ≡ `a(b(fn))`.
  */
 export function decorate<F extends AnyFunction>(fn: F, ...decorators: FunctionDecorator<F>[]): F {
   return decorators.reduceRight((wrapped, decorator) => decorator(wrapped), fn);
 }
 
-/** Wywołuje `hook` z argumentami przed każdym wywołaniem. */
+/** Runs `hook` with the arguments before every call. */
 export function withBefore<F extends AnyFunction>(hook: (...args: Parameters<F>) => void): FunctionDecorator<F> {
   return (fn) =>
     function (this: unknown, ...args: Parameters<F>) {
@@ -24,7 +24,7 @@ export function withBefore<F extends AnyFunction>(hook: (...args: Parameters<F>)
     } as F;
 }
 
-/** Wywołuje `hook` z wynikiem (i argumentami) po każdym udanym wywołaniu. */
+/** Runs `hook` with the result (and arguments) after every successful call. */
 export function withAfter<F extends AnyFunction>(
   hook: (result: ReturnType<F>, args: Parameters<F>) => void,
 ): FunctionDecorator<F> {
@@ -37,9 +37,8 @@ export function withAfter<F extends AnyFunction>(
 }
 
 /**
- * Zapamiętuje wyniki według klucza z argumentów (domyślnie stabilny JSON).
- * Odrzucona obietnica jest usuwana z cache, więc nieudane wywołanie asynchroniczne
- * zostanie ponowione, zamiast zwracać ten sam błąd w nieskończoność.
+ * Caches results by argument key (stable JSON by default). A rejected promise is
+ * evicted, so a failed async call is retried next time instead of failing forever.
  */
 export function withMemo<F extends AnyFunction>(
   keyOf: (...args: Parameters<F>) => string = (...args) => stableKey(args),
@@ -58,15 +57,15 @@ export function withMemo<F extends AnyFunction>(
 }
 
 export interface RetryOptions {
-  /** Liczba dodatkowych prób po pierwszym błędzie. Domyślnie 3. */
+  /** Additional attempts after the first failure. Default 3. */
   retries?: number;
-  /** Opóźnienie w ms przed n-tą ponowną próbą (od 1) albo stała liczba. Domyślnie 0. */
+  /** Delay before attempt n (1-based) in ms, or a fixed number. Default 0. */
   delay?: number | ((attempt: number) => number);
-  /** Zwróć false, żeby nie ponawiać przy tym błędzie. */
+  /** Return false to stop retrying for this error. */
   shouldRetry?: (error: unknown, attempt: number) => boolean;
 }
 
-/** Ponawia funkcję asynchroniczną, gdy obietnica zostanie odrzucona. */
+/** Retries an async function on rejection. */
 export function withRetry<F extends (...args: never[]) => Promise<unknown>>(
   options: RetryOptions = {},
 ): FunctionDecorator<F> {
@@ -86,10 +85,9 @@ export function withRetry<F extends (...args: never[]) => Promise<unknown>>(
 }
 
 /**
- * Dekorator obiektu: zwraca obiekt działający jak `wrappee`, z wyjątkiem pól
- * zwróconych przez `overrides`. `overrides` dostaje opakowany obiekt, do którego
- * może delegować. Dekoratory można zagnieżdżać:
- * `decorateObject(decorateObject(source, encrypt), compress)`.
+ * Object decorator: returns an object that behaves like `wrappee` except for the
+ * members returned by `overrides`, which receive the wrapped object to delegate to.
+ * Decorators stack: `decorateObject(decorateObject(source, encrypt), compress)`.
  */
 export function decorateObject<T extends object>(wrappee: T, overrides: (inner: T) => Partial<T>): T {
   const layer = overrides(wrappee) as Record<PropertyKey, unknown>;

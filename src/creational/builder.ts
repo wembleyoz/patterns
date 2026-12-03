@@ -1,6 +1,6 @@
 /**
- * Builder (budowniczy): złożony obiekt powstaje krok po kroku. Ten sam proces
- * budowy (przepis wykonywany przez {@link Director}) może dać różne wyniki.
+ * Builder: construct a complex object step by step; the same construction
+ * process (a {@link Director} recipe) can produce different representations.
  */
 
 export interface Builder<T> {
@@ -9,15 +9,15 @@ export interface Builder<T> {
 }
 
 export interface ObjectBuilderOptions<T> {
-  /** Wartości początkowe, przywracane też przez `reset()`. */
+  /** Starting values; also restored by `reset()`. */
   defaults?: Partial<T>;
-  /** Pola, które muszą być ustawione (różne od `undefined`) przed `build()`. */
+  /** Keys that must be set (not `undefined`) before `build()`. */
   required?: readonly (keyof T)[];
-  /** Dodatkowa walidacja. Rzuć wyjątek, żeby odrzucić zbudowany obiekt. */
+  /** Extra validation; throw to reject the built object. */
   validate?: (value: T) => void;
 }
 
-/** Uniwersalny, łańcuchowy builder dla obiektów z danymi. */
+/** Generic fluent builder for plain data objects. */
 export class ObjectBuilder<T extends object> implements Builder<T> {
   readonly #options: ObjectBuilderOptions<T>;
   #draft: Partial<T>;
@@ -46,7 +46,7 @@ export class ObjectBuilder<T extends object> implements Builder<T> {
     return this;
   }
 
-  /** Za każdym razem zwraca nowy obiekt. Z buildera można dalej korzystać. */
+  /** Returns a new object each time; the builder can keep being used afterwards. */
   build(): T {
     const missing = (this.#options.required ?? []).filter((key) => this.#draft[key] === undefined);
     if (missing.length > 0) {
@@ -58,10 +58,10 @@ export class ObjectBuilder<T extends object> implements Builder<T> {
   }
 }
 
-/** Przepis: sekwencja kroków buildera do wielokrotnego użycia. */
+/** A reusable sequence of builder steps. */
 export type Recipe<B> = (builder: B) => void;
 
-/** Wykonuje przepisy na builderze: reset → kroki → build. */
+/** Runs recipes against a builder: reset → steps → build. */
 export class Director<B extends Builder<unknown>> {
   #builder: B;
 

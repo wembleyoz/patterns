@@ -1,17 +1,16 @@
 /**
- * Chain of Responsibility (łańcuch zobowiązań): żądanie wędruje wzdłuż łańcucha
- * obiektów obsługujących. Każdy albo je obsługuje, albo przekazuje dalej. Nadawca
- * nie zależy od odbiorców, a łańcuch można składać w trakcie działania
- * (uwierzytelnienie → walidacja → cache → aplikacja).
+ * Chain of Responsibility: pass a request along a chain of handlers; each one
+ * either handles it or passes it to the next. Sender and receivers stay decoupled
+ * and the chain can be reassembled at runtime (auth → validation → cache → app).
  */
 
 export interface Handler<Request, Response> {
-  /** Podłącza następny handler i go zwraca, więc łańcuch czyta się `a.setNext(b).setNext(c)`. */
+  /** Links the next handler and returns it, so chains read `a.setNext(b).setNext(c)`. */
   setNext<H extends Handler<Request, Response>>(handler: H): H;
   handle(request: Request): Response;
 }
 
-/** Rzucany, gdy żądanie dojdzie do końca łańcucha nieobsłużone. */
+/** Thrown when a request reaches the end of a chain without being handled. */
 export class UnhandledRequestError extends Error {
   constructor(readonly request: unknown) {
     super('Request was not handled by any handler in the chain');
@@ -20,9 +19,9 @@ export class UnhandledRequestError extends Error {
 }
 
 /**
- * Handler w stylu klasowym. Nadpisz `handle`, obsłuż żądanie, jeśli potrafisz,
- * a jeśli nie, przekaż je dalej przez `super.handle(request)`. Nadpisz `unhandled`,
- * żeby na końcu łańcucha zwrócić wartość domyślną zamiast rzucać błąd.
+ * Class-style handler. Override `handle`, deal with the request when you can and
+ * call `super.handle(request)` to pass it on. Override `unhandled` to return a
+ * default instead of throwing at the end of the chain.
  */
 export abstract class AbstractHandler<Request, Response> implements Handler<Request, Response> {
   #next: Handler<Request, Response> | undefined;
@@ -41,13 +40,13 @@ export abstract class AbstractHandler<Request, Response> implements Handler<Requ
   }
 }
 
-/** Handler funkcyjny: zwróć odpowiedź albo przekaż żądanie dalej przez `next(request)`. */
+/** Function-style handler: return a response or delegate with `next(request)`. */
 export type Middleware<Request, Response> = (request: Request, next: (request: Request) => Response) => Response;
 
 /**
- * Składa middleware w jedną funkcję. `fallback` odpowiada na żądania, których nikt
- * nie obsłużył. Bez niego takie żądania rzucają {@link UnhandledRequestError}.
- * Działa też dla łańcuchów asynchronicznych: wystarczy `Promise` jako typ odpowiedzi.
+ * Composes middlewares into one function. `fallback` answers requests no
+ * middleware handled; without it such requests throw {@link UnhandledRequestError}.
+ * Works for async chains too: just use a `Promise` response type.
  */
 export function createChain<Request, Response>(
   middlewares: readonly Middleware<Request, Response>[],

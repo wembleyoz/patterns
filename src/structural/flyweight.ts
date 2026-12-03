@@ -1,7 +1,7 @@
 /**
- * Flyweight (pyłek): mieści więcej obiektów w pamięci, bo współdzieli ciężką,
- * niezmienną część ich stanu (stan wewnętrzny) zamiast trzymać ją w każdym
- * obiekcie. Część unikalna dla obiektu (stan zewnętrzny) zostaje u klienta.
+ * Flyweight: fit more objects into memory by sharing the heavy, immutable part
+ * of their state (intrinsic state) instead of storing it in every object.
+ * The per-object part (extrinsic state) stays with the client.
  */
 import { stableKey } from '../shared/key.js';
 
@@ -11,15 +11,15 @@ export class FlyweightFactory<State, Flyweight> {
   readonly #keyOf: (state: State) => string;
 
   /**
-   * @param create tworzy pyłek dla stanu, który pojawia się pierwszy raz.
-   * @param keyOf rozpoznaje równe stany. Domyślnie stabilny klucz JSON.
+   * @param create builds a flyweight for an intrinsic state not seen before.
+   * @param keyOf identifies equal states; defaults to a stable JSON key.
    */
   constructor(create: (state: State) => Flyweight, keyOf: (state: State) => string = stableKey) {
     this.#create = create;
     this.#keyOf = keyOf;
   }
 
-  /** Zwraca współdzielony pyłek dla `state`, tworząc go przy pierwszym żądaniu. */
+  /** Returns the shared flyweight for `state`, creating it on first request. */
   get(state: State): Flyweight {
     const key = this.#keyOf(state);
     let flyweight = this.#cache.get(key);
@@ -34,7 +34,7 @@ export class FlyweightFactory<State, Flyweight> {
     return this.#cache.has(this.#keyOf(state));
   }
 
-  /** Liczba dotychczas utworzonych, unikalnych pyłków. */
+  /** Number of distinct flyweights created so far. */
   get size(): number {
     return this.#cache.size;
   }

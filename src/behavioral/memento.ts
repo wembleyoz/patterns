@@ -1,11 +1,11 @@
 /**
- * Memento (pamiątka): zapis i przywracanie poprzedniego stanu obiektu bez
- * ujawniania jego wnętrza. Originator tworzy migawki, a caretaker przechowuje
- * historię, ale nigdy nie zagląda do środka.
+ * Memento: save and restore an object's previous state without exposing its
+ * internals. The originator creates snapshots; the caretaker keeps the history
+ * but never looks inside.
  */
 import { deepClone } from '../shared/clone.js';
 
-/** Niezmienna migawka. `getState()` zawsze zwraca świeżą kopię. */
+/** Immutable snapshot. `getState()` always returns a fresh copy. */
 export class Memento<S> {
   readonly #state: S;
   readonly createdAt: Date;
@@ -28,13 +28,13 @@ export interface Originator<S> {
 }
 
 export interface CaretakerOptions {
-  /** Maksymalna liczba migawek. Najstarsze są usuwane. Domyślnie bez limitu. */
+  /** Maximum number of snapshots kept; the oldest are dropped. Default: unlimited. */
   limit?: number;
 }
 
 /**
- * Przechowuje migawki originatora. Wołaj `backup()` *przed* każdą zmianą.
- * `undo()` wraca do ostatniej kopii, `redo()` odwraca cofnięcie.
+ * Keeps snapshots of an originator. Call `backup()` *before* each change;
+ * `undo()` goes back to the latest backup, `redo()` reverses an undo.
  */
 export class Caretaker<S> {
   readonly #originator: Originator<S>;
@@ -77,7 +77,7 @@ export class Caretaker<S> {
     return this.#redoStack.length > 0;
   }
 
-  /** Migawki dostępne dla `undo()`, od najstarszej. */
+  /** Snapshots available to `undo()`, oldest first. */
   get history(): readonly Memento<S>[] {
     return [...this.#undoStack];
   }

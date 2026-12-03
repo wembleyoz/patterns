@@ -18,9 +18,11 @@ describe('package exports', () => {
     }
   });
 
-  it('exports all 22 patterns from the root', () => {
+  it('exports all 23 patterns from the root', () => {
     expect(Object.keys(everything).length).toBeGreaterThan(40);
     expect(everything.Subject).toBeTypeOf('function');
     expect(everything.createVisitor).toBeTypeOf('function');
+    expect(everything.createInterpreter).toBeTypeOf('function');
+    expect(everything.computed).toBeTypeOf('function');
   });
 });

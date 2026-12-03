@@ -1,9 +1,9 @@
 /**
- * Adapter: pozwala współpracować obiektom o niezgodnych interfejsach. Jeden z nich
- * opakowujemy w „tłumacza”, który wystawia interfejs oczekiwany przez klienta.
+ * Adapter: let objects with incompatible interfaces work together by wrapping
+ * one of them in a translator that exposes the interface the client expects.
  */
 
-/** Baza adapterów klasowych: `class XmlToJson extends Adapter<XmlApi> implements JsonApi`. */
+/** Base for class-style adapters: `class XmlToJson extends Adapter<XmlApi> implements JsonApi`. */
 export abstract class Adapter<Adaptee> {
   protected readonly adaptee: Adaptee;
 
@@ -12,12 +12,12 @@ export abstract class Adapter<Adaptee> {
   }
 }
 
-/** Każde pole `Target` wyliczane z obiektu adaptowanego. Metody mają postać `(adaptee) => (...args) => …`. */
+/** Each member of `Target` computed from the adaptee; methods are `(adaptee) => (...args) => …`. */
 export type AdapterMapping<Adaptee, Target> = { readonly [K in keyof Target]: (adaptee: Adaptee) => Target[K] };
 
 /**
- * Adapter obiektu bez klasy. Pola są getterami liczonymi na bieżąco, więc adapter
- * zawsze odzwierciedla aktualny stan obiektu adaptowanego.
+ * Object adapter without a class. Members are live getters, so the adapter always
+ * reflects the adaptee's current state.
  */
 export function adaptObject<Adaptee, Target extends object>(
   adaptee: Adaptee,
@@ -34,8 +34,8 @@ export function adaptObject<Adaptee, Target extends object>(
 }
 
 /**
- * Adapter funkcji: zamienia argumenty wywołującego na te, których oczekuje `fn`,
- * a wynik `fn` z powrotem. Przydaje się do włączenia obcej funkcji do własnego API.
+ * Function adapter: converts the caller's arguments into the ones `fn` expects and
+ * converts `fn`'s result back. Use to plug a third-party function into your API.
  */
 export function adaptFunction<FromArgs extends unknown[], FromResult, ToArgs extends unknown[], ToResult>(
   fn: (...args: FromArgs) => FromResult,

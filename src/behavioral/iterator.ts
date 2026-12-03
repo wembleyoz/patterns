@@ -1,12 +1,11 @@
 /**
- * Iterator: przechodzenie kolekcji bez ujawniania, jak jest przechowywana.
- * JavaScript ma ten protokół wbudowany (`Symbol.iterator`), więc moduł dodaje to,
- * czego protokołowi brakuje: leniwe, łańcuchowe operacje na dowolnej kolekcji
- * iterowalnej (tablicach, Set, Map, generatorach, własnych kolekcjach, np.
- * `TreeNode` z `composite`).
+ * Iterator: traverse a collection without exposing how it is stored. JavaScript
+ * has the protocol built in (`Symbol.iterator`), so this module adds what the
+ * protocol lacks: lazy, chainable operations over any iterable, such as arrays, Sets,
+ * Maps, generators, or custom collections such as `TreeNode` from `composite`.
  *
- * Ponowne przejście `Iter` czyta źródło od nowa. Jednorazowe źródło (obiekt
- * generatora) da się więc przejść tylko raz.
+ * Re-iterating an `Iter` re-reads its source; a one-shot source (a generator
+ * object) can therefore be consumed only once.
  */
 
 export class Iter<T> implements Iterable<T> {
@@ -20,7 +19,7 @@ export class Iter<T> implements Iterable<T> {
     return this.#source[Symbol.iterator]();
   }
 
-  // ── operacje leniwe ────────────────────────────────────────────────────
+  // ── lazy operations ────────────────────────────────────────────────────
 
   map<U>(fn: (value: T, index: number) => U): Iter<U> {
     return this.#derive(function* (source) {
@@ -72,7 +71,7 @@ export class Iter<T> implements Iterable<T> {
     });
   }
 
-  /** Grupuje wartości w tablice po `size` elementów (ostatnia może być krótsza). */
+  /** Groups values into arrays of `size` (the last one may be shorter). */
   chunk(size: number): Iter<T[]> {
     if (!(size >= 1)) throw new RangeError('Chunk size must be at least 1');
     return this.#derive(function* (source) {
@@ -92,7 +91,7 @@ export class Iter<T> implements Iterable<T> {
     return this.map((value, index) => [index, value]);
   }
 
-  /** Łączy wartości w pary z `other`. Kończy się wraz z krótszą z kolekcji. */
+  /** Pairs values with `other`; stops at the shorter of the two. */
   zip<U>(other: Iterable<U>): Iter<[T, U]> {
     return this.#derive(function* (source) {
       const right = other[Symbol.iterator]();
@@ -104,7 +103,7 @@ export class Iter<T> implements Iterable<T> {
     });
   }
 
-  // ── operacje końcowe ───────────────────────────────────────────────────
+  // ── terminal operations ────────────────────────────────────────────────
 
   toArray(): T[] {
     return [...this];
@@ -154,12 +153,12 @@ export class Iter<T> implements Iterable<T> {
   }
 }
 
-/** Opakowuje dowolną kolekcję: `iter(map.values()).filter(...).toArray()`. */
+/** Wraps any iterable: `iter(map.values()).filter(...).toArray()`. */
 export function iter<T>(source: Iterable<T>): Iter<T> {
   return new Iter(source);
 }
 
-/** Liczby od `start` (włącznie) do `end` (bez niego). `range(3)` → 0, 1, 2. */
+/** Numbers from `start` (inclusive) to `end` (exclusive). `range(3)` → 0, 1, 2. */
 export function range(start: number, end?: number, step = 1): Iter<number> {
   if (end === undefined) [start, end] = [0, start];
   if (step === 0) throw new RangeError('Step must not be 0');

@@ -1,6 +1,6 @@
 /**
- * Prototype (prototyp): nowe obiekty powstają przez kopiowanie istniejącej,
- * skonfigurowanej instancji, a nie budowanie od zera (i bez zależności od klas).
+ * Prototype: create new objects by copying an existing, pre-configured instance
+ * instead of building them from scratch (and without depending on their classes).
  */
 import { deepClone } from '../shared/clone.js';
 
@@ -15,9 +15,9 @@ export function isPrototype(value: unknown): value is Prototype<unknown> {
 }
 
 /**
- * Klasa bazowa dająca podklasom głębokie `clone()`, które zachowuje klasę.
- * Nadpisz `clone()`, gdy klasa ma pola `#private` albo zasoby (połączenia,
- * uchwyty), których nie wolno współdzielić.
+ * Base class giving subclasses a deep, prototype-preserving `clone()`.
+ * Override `clone()` when a class holds `#private` fields or resources
+ * (sockets, handles) that must not be shared.
  */
 export abstract class Cloneable implements Prototype<Cloneable> {
   clone(): this {
@@ -25,7 +25,7 @@ export abstract class Cloneable implements Prototype<Cloneable> {
   }
 }
 
-/** Katalog gotowych prototypów. `create(key)` zwraca nową kopię. */
+/** Catalogue of ready-made prototypes; `create(key)` returns a fresh copy. */
 export class PrototypeRegistry<K extends PropertyKey, T extends Prototype<T>> {
   readonly #prototypes = new Map<K, T>();
 

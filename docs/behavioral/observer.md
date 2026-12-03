@@ -30,6 +30,7 @@ wypisują w trakcie działania programu. Nowa reakcja to nowa subskrypcja, bez z
 |---|---|
 | `Subject<T>` | Strumień wartości: `subscribe(listener \| observer)` zwraca funkcję wypisania, a `notify(value)` powiadamia subskrybentów. Są też `unsubscribe`, `observerCount` i `clear`. |
 | `ObservableValue<T>` | Wartość z powiadamianiem o zmianie: `value` (getter i setter), `modify(fn)`, `watch(listener)`, czyli subskrypcja z natychmiastowym wywołaniem bieżącą wartością. |
+| `computed(sources, fn, equals?)` | Wartość wyliczana z innych wartości (`ComputedValue<T>`): przelicza się sama, gdy zmieni się któreś źródło, i powiadamia tylko wtedy, gdy wynik naprawdę się zmienił. Ma `value` (tylko do odczytu), `subscribe`, `watch` i `dispose()`, które odłącza ją od źródeł. |
 | `TypedEmitter<Events>` | Nazwane zdarzenia z typowanymi danymi: `on`, `once`, `off`, `emit`, `listenerCount`, `clear`. |
 | `Observer<T>` | Klasyczny interfejs obiektowy `{ update(value) }`. |
 
@@ -134,11 +135,44 @@ theme.value = 'dark'; // brak powiadomienia, bo wartość się nie zmieniła
 declare const document: { documentElement: { dataset: Record<string, string> } };
 ```
 
+## Przykład: wartości wyliczane w koszyku
+
+Część wartości zależy od innych: cena brutto od netto i stawki VAT, darmowa dostawa
+od ceny brutto. `computed` pilnuje, żeby były zawsze aktualne, a subskrybenci
+dostają powiadomienie tylko wtedy, gdy wynik naprawdę się zmieni.
+
+```ts
+import { computed, ObservableValue } from '@wembleyoz/patterns/observer';
+
+const net = new ObservableValue(80);
+const vatRate = new ObservableValue(0.23);
+
+const gross = computed([net, vatRate], (n, rate) => Math.round(n * (1 + rate) * 100) / 100);
+const freeShipping = computed([gross], (g) => g >= 100);
+
+freeShipping.watch((free) => console.log(free ? 'Darmowa dostawa!' : 'Dostawa 12,99 zł'));
+// od razu: 'Dostawa 12,99 zł', bo brutto to 98.4 zł
+
+net.value = 85; // brutto 104.55 zł, więc: 'Darmowa dostawa!'
+net.value = 90; // brutto rośnie, ale darmowa dostawa nadal jest, więc brak powiadomienia
+console.log(gross.value); // 110.7
+
+// Gdy komponent przestaje istnieć, odłączamy wartości od źródeł:
+freeShipping.dispose();
+gross.dispose();
+```
+
+Zmiany rozchodzą się od razu, krok po kroku. Gdy dwie wartości wyliczane mają
+wspólne źródło i obie trafiają do trzeciej, ta trzecia może przeliczyć się dwa razy.
+Wynik końcowy jest poprawny, ale przy kosztownych obliczeniach warto o tym pamiętać.
+
 ## Przypadki użycia
 
 - **Zdarzenia domenowe:** „zamówienie złożone” uruchamia e-mail, magazyn,
   analitykę i fakturę.
 - **Stan UI:** odświeżanie widoków przy zmianie danych (sygnały, store'y, MVVM).
+- **Pola wyliczane:** suma koszyka, podatek, poprawność formularza, liczba
+  nieprzeczytanych wiadomości.
 - **Powiadomienia:** subskrypcje newslettera, alerty, webhooki.
 - **Czas rzeczywisty:** wiadomości z WebSocketa rozsyłane do wielu komponentów.
 - **Haki dla wtyczek:** `beforeSave` i `afterSave`, na które zapisują się

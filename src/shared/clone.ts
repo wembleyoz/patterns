@@ -1,11 +1,10 @@
 /**
- * Głęboka kopia, która w odróżnieniu od `structuredClone` zachowuje prototypy:
- * sklonowana instancja klasy nadal jest `instanceof` tej klasy. Obsługuje cykle,
- * tablice, Map, Set, Date, RegExp i tablice typowane. Funkcje są kopiowane przez
- * referencję.
+ * Deep clone that, unlike `structuredClone`, keeps prototypes: a cloned class
+ * instance is still an `instanceof` its class. Handles cycles, arrays, Map, Set,
+ * Date, RegExp and typed arrays. Functions are copied by reference.
  *
- * Ograniczenie: pól `#private` nie skopiuje żadne ogólne klonowanie. Klasy, które
- * ich używają, powinny same implementować `clone()`.
+ * Limitation: ES `#private` fields cannot be copied by any generic clone; classes
+ * that use them should implement `clone()` themselves.
  */
 export function deepClone<T>(value: T): T {
   return cloneValue(value, new WeakMap());

@@ -1,10 +1,11 @@
 /**
- * Observer (obserwator): mechanizm subskrypcji. Wiele obiektów dostaje
- * powiadomienie, gdy obserwowany obiekt się zmieni albo wyemituje zdarzenie.
+ * Observer: a subscription mechanism where many objects are notified when the object
+ * they observe changes or emits an event.
  *
- * - {@link Subject}: jeden strumień wartości (`notify(value)`).
- * - {@link ObservableValue}: wartość, która powiadamia o zmianie.
- * - {@link TypedEmitter}: nazwane zdarzenia z typowanymi danymi.
+ * - {@link Subject}: one stream of values (`notify(value)`).
+ * - {@link ObservableValue}: a value that notifies when it changes.
+ * - {@link computed}: a read-only value derived from other values, kept up to date.
+ * - {@link TypedEmitter}: named events with typed payloads.
  */
 import type { EventMap, PayloadArgs, Unsubscribe } from '../shared/types.js';
 
@@ -12,14 +13,14 @@ export type { EventMap, PayloadArgs, Unsubscribe };
 
 export type Listener<T> = (value: T) => void;
 
-/** Klasyczny obserwator w formie obiektu. */
+/** Classic object-style observer. */
 export interface Observer<T> {
   update(value: T): void;
 }
 
 /**
- * Wywołuje każdego słuchacza. Jeśli któryś rzuci błąd, pozostali i tak zostaną
- * wywołani, a błędy są rzucane razem na końcu.
+ * Calls each listener; if any throw, the remaining ones still run and the errors
+ * are rethrown together afterwards.
  */
 function dispatch<T>(listeners: Iterable<Listener<T>>, value: T): void {
   const errors: unknown[] = [];
@@ -37,7 +38,7 @@ function dispatch<T>(listeners: Iterable<Listener<T>>, value: T): void {
 export class Subject<T> {
   readonly #listeners = new Map<Listener<T> | Observer<T>, Listener<T>>();
 
-  /** Przyjmuje funkcję albo `Observer`. Ponowna subskrypcja tego samego nic nie zmienia. */
+  /** Accepts a function or an `Observer`. Subscribing the same one twice is a no-op. */
   subscribe(observer: Listener<T> | Observer<T>): Unsubscribe {
     if (!this.#listeners.has(observer)) {
       this.#listeners.set(observer, typeof observer === 'function' ? observer : (value) => observer.update(value));
@@ -62,7 +63,7 @@ export class Subject<T> {
   }
 }
 
-/** Przechowuje wartość i powiadamia subskrybentów przy każdej zmianie. */
+/** Holds a value and notifies subscribers whenever it changes. */
 export class ObservableValue<T> extends Subject<T> {
   #value: T;
   readonly #equals: (a: T, b: T) => boolean;
@@ -87,7 +88,7 @@ export class ObservableValue<T> extends Subject<T> {
     this.value = fn(this.#value);
   }
 
-  /** Jak `subscribe`, ale od razu wywołuje słuchacza z bieżącą wartością. */
+  /** Like `subscribe`, but immediately calls the listener with the current value. */
   watch(listener: Listener<T>): Unsubscribe {
     const unsubscribe = this.subscribe(listener);
     listener(this.#value);
@@ -95,7 +96,73 @@ export class ObservableValue<T> extends Subject<T> {
   }
 }
 
-/** Emiter zdarzeń z mapą nazw zdarzeń na typy danych sprawdzaną przy kompilacji. */
+/** Anything with a current value that can be subscribed to (`ObservableValue`, `ComputedValue`). */
+export interface ReadableValue<T> {
+  readonly value: T;
+  subscribe(listener: Listener<T>): Unsubscribe;
+}
+
+/** Maps a tuple of sources to the tuple of their values. */
+export type SourceValues<S extends readonly ReadableValue<unknown>[]> = {
+  [K in keyof S]: S[K] extends ReadableValue<infer V> ? V : never;
+};
+
+/**
+ * A read-only value derived from other observable values. It recomputes whenever
+ * a source changes and notifies its own subscribers only when the result
+ * actually changes. Call `dispose()` to detach it from its sources.
+ *
+ * Updates are pushed synchronously, so in a diamond (two computed values sharing
+ * a source, combined by a third) the last one may recompute more than once.
+ */
+export class ComputedValue<T> extends Subject<T> {
+  #value: T;
+  readonly #stops: Unsubscribe[];
+
+  constructor(sources: readonly ReadableValue<unknown>[], compute: () => T, equals: (a: T, b: T) => boolean = Object.is) {
+    super();
+    this.#value = compute();
+    this.#stops = sources.map((source) =>
+      source.subscribe(() => {
+        const next = compute();
+        if (equals(this.#value, next)) return;
+        this.#value = next;
+        this.notify(next);
+      }),
+    );
+  }
+
+  get value(): T {
+    return this.#value;
+  }
+
+  /** Like `subscribe`, but immediately calls the listener with the current value. */
+  watch(listener: Listener<T>): Unsubscribe {
+    const unsubscribe = this.subscribe(listener);
+    listener(this.#value);
+    return unsubscribe;
+  }
+
+  /** Stops following the sources and drops all subscribers. */
+  dispose(): void {
+    for (const stop of this.#stops.splice(0)) stop();
+    this.clear();
+  }
+}
+
+/**
+ * Derives a value from other observable values:
+ * `computed([price, qty], (p, q) => p * q)`.
+ */
+export function computed<const S extends readonly ReadableValue<unknown>[], T>(
+  sources: S,
+  compute: (...values: SourceValues<S>) => T,
+  equals?: (a: T, b: T) => boolean,
+): ComputedValue<T> {
+  return new ComputedValue(sources, () => compute(...(sources.map((source) => source.value) as SourceValues<S>)), equals);
+}
+
+/** Event emitter with a compile-time map of event names to payload types. */
 export class TypedEmitter<E extends EventMap> {
   readonly #listeners = new Map<keyof E, Set<Listener<never>>>();
 
@@ -106,7 +173,7 @@ export class TypedEmitter<E extends EventMap> {
     return () => this.off(event, listener);
   }
 
-  /** Nasłuchuje tylko najbliższego zdarzenia. Anuluj zwróconą funkcją (nie przez `off`). */
+  /** Listens for the next emission only. Cancel it with the returned function (not `off`). */
   once<K extends keyof E>(event: K, listener: Listener<E[K]>): Unsubscribe {
     const unsubscribe = this.on(event, (payload) => {
       unsubscribe();

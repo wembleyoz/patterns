@@ -1,8 +1,8 @@
 /**
- * @wembleyoz/patterns: reużywalne klocki dla 22 klasycznych wzorców projektowych.
+ * @wembleyoz/patterns: reusable building blocks for the 23 classic design patterns.
  *
- * Importuj wszystko stąd, całą kategorię (`@wembleyoz/patterns/behavioral`) albo
- * pojedynczy wzorzec (`@wembleyoz/patterns/observer`).
+ * Import everything from here, a whole category (`@wembleyoz/patterns/behavioral`) or a
+ * single pattern (`@wembleyoz/patterns/observer`).
  */
 export * from './creational/index.js';
 export * from './structural/index.js';

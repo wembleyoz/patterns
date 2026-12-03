@@ -1,11 +1,11 @@
 /**
- * Bridge (most): dzieli dużą klasę (lub grupę powiązanych klas) na dwie niezależne
- * hierarchie, *abstrakcję* i *implementację*, połączone kompozycją. Każda strona
- * rozwija się osobno, bez mnożenia podklas (Pilot × Urządzenie zamiast
- * AdvancedTvRemote, AdvancedRadioRemote, …).
+ * Bridge: split a large class (or a set of closely related classes) into two
+ * independent hierarchies, *abstraction* and *implementation*, connected by
+ * composition. Each side can then grow without multiplying subclasses
+ * (e.g. Remote × Device instead of AdvancedTvRemote, AdvancedRadioRemote, …).
  */
 
-/** Strona abstrakcji. Właściwą pracę deleguje do `implementation`. */
+/** Abstraction side of the bridge; it delegates the real work to `implementation`. */
 export abstract class Abstraction<Implementation> {
   protected implementation: Implementation;
 
@@ -13,7 +13,7 @@ export abstract class Abstraction<Implementation> {
     this.implementation = implementation;
   }
 
-  /** Implementację można wymienić w trakcie działania. To główna przewaga nad dziedziczeniem. */
+  /** Implementations can be swapped at runtime, which is the main advantage over inheritance. */
   setImplementation(implementation: Implementation): void {
     this.implementation = implementation;
   }
